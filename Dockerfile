@@ -4,6 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends patch && rm -rf
 
 COPY go.mod go.sum build.sh ./
 COPY patches/ ./patches/
+ENV GOPROXY=https://goproxy.cn,direct
 RUN go mod download
 
 COPY cmd/ ./cmd/
