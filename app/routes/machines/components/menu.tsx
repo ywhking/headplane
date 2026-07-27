@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import Button from "~/components/button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "~/components/menu";
+import { useTranslation } from "~/i18n/client";
 import type { User } from "~/types";
 import cn from "~/utils/cn";
 import { PopulatedNode } from "~/utils/node-info";
@@ -35,6 +36,7 @@ export default function MachineMenu({
   existingTags,
   supportsNodeOwnerChange,
 }: MenuProps) {
+  const { t } = useTranslation();
   const [modal, setModal] = useState<Modal>(null);
   const supportsTailscaleSSH = node.hostInfo?.sshHostKeys && node.hostInfo?.sshHostKeys.length > 0;
 
@@ -115,7 +117,7 @@ export default function MachineMenu({
             variant="heavy"
           >
             <SquareTerminal className="h-5" />
-            <p>SSH</p>
+            <p>{t("machines.ssh")}</p>
           </Button>
         ) : (
           <Button
@@ -133,7 +135,7 @@ export default function MachineMenu({
               );
             }}
           >
-            SSH
+            {t("machines.ssh")}
           </Button>
         )
       ) : undefined}
@@ -148,25 +150,25 @@ export default function MachineMenu({
           {isFullButton ? (
             <>
               <Cog className="h-5" />
-              <p>Machine Settings</p>
+              <p>{t("machines.machineSettings")}</p>
             </>
           ) : (
             <Ellipsis className="h-5" />
           )}
         </MenuTrigger>
         <MenuContent>
-          <MenuItem onClick={() => setModal("rename")}>Edit machine name</MenuItem>
-          <MenuItem onClick={() => setModal("routes")}>Edit route settings</MenuItem>
-          <MenuItem onClick={() => setModal("tags")}>Edit ACL tags</MenuItem>
+          <MenuItem onClick={() => setModal("rename")}>{t("machines.editMachineName")}</MenuItem>
+          <MenuItem onClick={() => setModal("routes")}>{t("machines.editRouteSettings")}</MenuItem>
+          <MenuItem onClick={() => setModal("tags")}>{t("machines.editAclTags")}</MenuItem>
           {supportsNodeOwnerChange && (
-            <MenuItem onClick={() => setModal("move")}>Change owner</MenuItem>
+            <MenuItem onClick={() => setModal("move")}>{t("machines.changeOwner")}</MenuItem>
           )}
           <MenuSeparator />
           <MenuItem variant="danger" disabled={node.expired} onClick={() => setModal("expire")}>
-            Expire
+            {t("machines.expire")}
           </MenuItem>
           <MenuItem variant="danger" onClick={() => setModal("remove")}>
-            Remove
+            {t("common.remove")}
           </MenuItem>
         </MenuContent>
       </Menu>

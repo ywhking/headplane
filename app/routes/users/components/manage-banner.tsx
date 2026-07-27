@@ -1,6 +1,7 @@
 import { Building2, House } from "lucide-react";
 
 import Link from "~/components/link";
+import { useTranslation } from "~/i18n/client";
 import cn from "~/utils/cn";
 
 import CreateUser from "../dialogs/create-user";
@@ -11,6 +12,9 @@ interface ManageBannerProps {
 }
 
 export default function ManageBanner({ oidc, isDisabled }: ManageBannerProps) {
+  const { t } = useTranslation();
+  const oidcParts = t("users.usersManagedViaOidc").split("{link}");
+
   return (
     <div
       className={cn(
@@ -23,17 +27,17 @@ export default function ManageBanner({ oidc, isDisabled }: ManageBannerProps) {
         <p className="text-sm text-mist-600 dark:text-mist-300">
           {oidc ? (
             <>
-              Users are managed through your{" "}
+              {oidcParts[0]}
               <Link external styled to={oidc.issuer}>
-                OIDC provider
+                {t("users.oidcProvider")}
               </Link>
-              .
+              {oidcParts[1]}
             </>
           ) : (
             <>
-              Users are managed locally.{" "}
+              {t("users.usersManagedLocally")}{" "}
               <Link styled to="https://headscale.net/stable/ref/oidc">
-                Set up OIDC
+                {t("users.setUpOidc")}
               </Link>
             </>
           )}

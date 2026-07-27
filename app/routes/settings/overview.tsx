@@ -1,10 +1,19 @@
 import { ArrowRight } from "lucide-react";
+import { useLocation, useSubmit } from "react-router";
 
 import Link from "~/components/link";
 import PageError from "~/components/page-error";
+import Select from "~/components/select";
+import { useTranslation } from "~/i18n/client";
+import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from "~/i18n/types";
 import { headscaleConfigContext, oidcContext } from "~/server/context";
 
 import type { Route } from "./+types/overview";
+
+const languageOptions = SUPPORTED_LANGUAGES.map((lang) => ({
+  value: lang,
+  label: LANGUAGE_LABELS[lang],
+}));
 
 export async function loader({ context }: Route.LoaderArgs) {
   const headscaleConfig = context.get(headscaleConfigContext);
@@ -17,62 +26,77 @@ export async function loader({ context }: Route.LoaderArgs) {
 }
 
 export default function Page({ loaderData: { config, isOidcEnabled } }: Route.ComponentProps) {
+  const { t, lang } = useTranslation();
+  const submit = useSubmit();
+  const location = useLocation();
+  const returnTo = location.pathname + location.search;
+
+  const handleLanguageChange = (value: string | null) => {
+    if (value && value !== lang) {
+      submit({ language: value, returnTo }, { action: "/api/language", method: "POST" });
+    }
+  };
+
   return (
     <div className="flex max-w-(--breakpoint-lg) flex-col gap-8">
       <div className="flex w-full flex-col sm:w-2/3">
-        <h1 className="mb-4 text-2xl font-medium">Settings</h1>
-        <p>
-          The settings page is still under construction. As I'm able to add more features, I'll be
-          adding them here. If you require any features, feel free to open an issue on the GitHub
-          repository.
-        </p>
+        <h1 className="mb-4 text-2xl font-medium">{t("settings.title")}</h1>
+        <p>{t("settings.description")}</p>
       </div>
+
+      {/* Language Selector */}
       <div className="flex w-full flex-col sm:w-2/3">
-        <h1 className="mb-4 text-2xl font-medium">Pre-Auth Keys</h1>
+        <h1 className="mb-4 text-2xl font-medium">{t("settings.language.title")}</h1>
+        <p>{t("settings.language.description")}</p>
+      </div>
+      <div className="w-full sm:w-2/3">
+        <Select
+          label={t("settings.language.label")}
+          items={languageOptions}
+          value={lang}
+          onValueChange={handleLanguageChange}
+        />
+      </div>
+
+      <div className="flex w-full flex-col sm:w-2/3">
+        <h1 className="mb-4 text-2xl font-medium">{t("settings.preAuthKeys.title")}</h1>
         <p>
-          Headscale fully supports pre-authentication keys in order to easily add devices to your
-          Tailnet. To learn more about using pre-authentication keys, visit the{" "}
+          {t("settings.preAuthKeys.description")}{" "}
           <Link external styled to="https://tailscale.com/kb/1085/auth-keys/">
-            Tailscale documentation
+            {t("settings.preAuthKeys.tailscaleDocs")}
           </Link>
         </p>
       </div>
       <Link to="/settings/auth-keys">
         <div className="flex items-center text-lg font-medium">
-          Manage Auth Keys
+          {t("settings.preAuthKeys.manage")}
           <ArrowRight className="ml-2 h-5 w-5" />
         </div>
       </Link>
       <div className="flex w-full flex-col sm:w-2/3">
-        <h1 className="mb-4 text-2xl font-medium">Headplane Agent</h1>
-        <p>
-          The Headplane Agent syncs node information like OS version and connectivity details from
-          your Tailnet.
-        </p>
+        <h1 className="mb-4 text-2xl font-medium">{t("settings.agent.title")}</h1>
+        <p>{t("settings.agent.description")}</p>
       </div>
       <Link to="/settings/agent">
         <div className="flex items-center text-lg font-medium">
-          Agent Settings
+          {t("settings.agent.settings")}
           <ArrowRight className="ml-2 h-5 w-5" />
         </div>
       </Link>
       {config && isOidcEnabled ? (
         <>
           <div className="flex w-full flex-col sm:w-2/3">
-            <h1 className="mb-4 text-2xl font-medium">Authentication Restrictions</h1>
+            <h1 className="mb-4 text-2xl font-medium">{t("settings.restrictions.title")}</h1>
             <p>
-              Headscale supports restricting OIDC authentication to only allow certain email
-              domains, groups, or users to authenticate. This can be used to limit access to your
-              Tailnet to only certain users or groups and Headplane will also respect these settings
-              when authenticating.{" "}
+              {t("settings.restrictions.description")}{" "}
               <Link external styled to="https://headscale.net/stable/ref/oidc/#basic-configuration">
-                Learn More
+                {t("settings.restrictions.learnMore")}
               </Link>
             </p>
           </div>
           <Link to="/settings/restrictions">
             <div className="flex items-center text-lg font-medium">
-              Manage Restrictions
+              {t("settings.restrictions.manage")}
               <ArrowRight className="ml-2 h-5 w-5" />
             </div>
           </Link>

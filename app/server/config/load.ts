@@ -67,7 +67,21 @@ export async function loadConfigFile(path: string) {
     return;
   }
 
-  const rawBuffer = await readFile(path, "utf8");
+  let rawBuffer: string;
+  try {
+    rawBuffer = await readFile(path, "utf8");
+  } catch (err) {
+    log.info(
+      "config",
+      "Could not read config file at path: %s — %s",
+      path,
+      (err as NodeJS.ErrnoException).code === "EISDIR"
+        ? "path is a directory, not a file"
+        : (err as Error).message,
+    );
+    return;
+  }
+
   const rawConfig = load(rawBuffer);
   const config = partialHeadplaneConfig(rawConfig);
   if (config instanceof type.errors) {

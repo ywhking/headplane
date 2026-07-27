@@ -7,6 +7,7 @@ import Switch from "~/components/switch";
 import TableList from "~/components/table-list";
 import Text from "~/components/text";
 import Title from "~/components/title";
+import { useTranslation } from "~/i18n/client";
 import { PopulatedNode } from "~/utils/node-info";
 
 interface RoutesProps {
@@ -18,6 +19,7 @@ interface RoutesProps {
 // TODO: Support deleting routes
 export default function Routes({ node, isOpen, setIsOpen }: RoutesProps) {
   const fetcher = useFetcher();
+  const { t } = useTranslation();
 
   const subnets = [
     ...node.customRouting.subnetApprovedRoutes,
@@ -27,20 +29,19 @@ export default function Routes({ node, isOpen, setIsOpen }: RoutesProps) {
   return (
     <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
       <DialogPanel variant="unactionable">
-        <Title>Edit route settings of {node.givenName}</Title>
-        <Text className="font-bold">Subnet routes</Text>
+        <Title>{t("machines.editRoutesTitle", { name: node.givenName })}</Title>
+        <Text className="font-bold">{t("machines.subnetRoutes")}</Text>
         <Text>
-          Connect to devices you can&apos;t install Tailscale on by advertising IP ranges as subnet
-          routes.{" "}
+          {t("machines.subnetRoutesDesc")}{" "}
           <Link external styled to="https://tailscale.com/kb/1019/subnets">
-            Learn More
+            {t("common.learnMore")}
           </Link>
         </Text>
         <TableList className="mt-4">
           {subnets.length === 0 ? (
             <TableList.Item className="flex flex-col items-center gap-2.5 py-4 opacity-70">
               <RouteOff />
-              <p className="font-semibold">No routes are advertised by this machine</p>
+              <p className="font-semibold">{t("machines.noRoutesAdvertised")}</p>
             </TableList.Item>
           ) : undefined}
           {subnets.map((route) => (
@@ -48,7 +49,7 @@ export default function Routes({ node, isOpen, setIsOpen }: RoutesProps) {
               <p>{route}</p>
               <Switch
                 defaultChecked={node.approvedRoutes.includes(route)}
-                label="Enabled"
+                label={t("common.enabled")}
                 onCheckedChange={(checked) => {
                   const form = new FormData();
                   form.set("action_id", "update_routes");
@@ -64,25 +65,25 @@ export default function Routes({ node, isOpen, setIsOpen }: RoutesProps) {
             </TableList.Item>
           ))}
         </TableList>
-        <Text className="mt-8 font-bold">Exit nodes</Text>
+        <Text className="mt-8 font-bold">{t("machines.exitNodes")}</Text>
         <Text>
-          Allow your network to route internet traffic through this machine.{" "}
+          {t("machines.exitNodesDesc")}{" "}
           <Link external styled to="https://tailscale.com/kb/1103/exit-nodes">
-            Learn More
+            {t("common.learnMore")}
           </Link>
         </Text>
         <TableList className="mt-4">
           {node.customRouting.exitRoutes.length === 0 ? (
             <TableList.Item className="flex flex-col items-center gap-2.5 py-4 opacity-70">
               <GlobeLock />
-              <p className="font-semibold">This machine is not an exit node</p>
+              <p className="font-semibold">{t("machines.notExitNode")}</p>
             </TableList.Item>
           ) : (
             <TableList.Item>
-              <p>Use as exit node</p>
+              <p>{t("machines.useAsExitNode")}</p>
               <Switch
                 defaultChecked={node.customRouting.exitApproved}
-                label="Enabled"
+                label={t("common.enabled")}
                 onCheckedChange={(checked) => {
                   const form = new FormData();
                   form.set("action_id", "update_routes");

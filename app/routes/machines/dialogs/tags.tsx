@@ -9,6 +9,7 @@ import Link from "~/components/link";
 import TableList from "~/components/table-list";
 import Text from "~/components/text";
 import Title from "~/components/title";
+import { useTranslation } from "~/i18n/client";
 import type { Machine } from "~/types";
 import cn from "~/utils/cn";
 
@@ -24,6 +25,7 @@ export default function Tags({ machine, isOpen, setIsOpen, existingTags }: TagsP
   const submittingRef = useRef(false);
   const [tags, setTags] = useState([...machine.tags]);
   const [tag, setTag] = useState("tag:");
+  const { t } = useTranslation();
   const tagOptions = useMemo(
     () => (existingTags ?? []).filter((existingTag) => !tags.includes(existingTag)),
     [existingTags, tags],
@@ -74,11 +76,11 @@ export default function Tags({ machine, isOpen, setIsOpen, existingTags }: TagsP
         }}
         isDisabled={fetcher.state !== "idle"}
       >
-        <Title>Edit ACL tags for {machine.givenName}</Title>
+        <Title>{t("machines.editAclTagsTitle", { name: machine.givenName })}</Title>
         <Text>
-          ACL tags can be used to reference machines in your ACL policies. See the{" "}
+          {t("machines.editAclTagsDesc")} See the{" "}
           <Link external styled to="https://tailscale.com/kb/1068/acl-tags">
-            Tailscale documentation
+            {t("machines.tailscaleDocumentation")}
           </Link>{" "}
           for more information.
         </Text>
@@ -91,7 +93,7 @@ export default function Tags({ machine, isOpen, setIsOpen, existingTags }: TagsP
           {tags.length === 0 ? (
             <TableList.Item className="flex flex-col items-center gap-2.5 py-4 opacity-70">
               <TagsIcon />
-              <p className="font-semibold">No tags are set on this machine</p>
+              <p className="font-semibold">{t("machines.noTagsSet")}</p>
             </TableList.Item>
           ) : (
             tags.map((item) => (
@@ -113,13 +115,13 @@ export default function Tags({ machine, isOpen, setIsOpen, existingTags }: TagsP
 
         <div className="mt-2 flex items-center gap-2">
           <Input
-            aria-label="Add a tag"
+            aria-label={t("machines.addTag")}
             className="w-full"
             value={tag}
             onChange={setTag}
             invalid={tag.length > 0 && tagIsInvalid}
             placeholder="tag:example"
-            label="Tag"
+            label={t("machines.tagLabel")}
             labelHidden
           />
           <Button
@@ -149,10 +151,7 @@ export default function Tags({ machine, isOpen, setIsOpen, existingTags }: TagsP
             ))}
           </div>
         ) : null}
-        <p className="mt-2 text-sm opacity-50">
-          Not seeing the tags you expect? Tags need to be defined in your access control policy
-          before they can be assigned to machines.
-        </p>
+        <p className="mt-2 text-sm opacity-50">{t("machines.tagsNotSeeing")}</p>
       </DialogPanel>
     </Dialog>
   );

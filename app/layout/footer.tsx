@@ -2,6 +2,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
 import Link from "~/components/link";
+import { useTranslation } from "~/i18n/client";
 import cn from "~/utils/cn";
 
 export interface FooterProps {
@@ -10,6 +11,7 @@ export interface FooterProps {
 }
 
 export default function Footer({ isDebug, baseUrl }: FooterProps) {
+  const { t } = useTranslation();
   const [urlVisible, setUrlVisible] = useState(false);
 
   return (
@@ -22,7 +24,7 @@ export default function Footer({ isDebug, baseUrl }: FooterProps) {
     >
       <div className="container flex items-center justify-between py-2">
         <p className="text-xs">
-          Headplane is free and open-source. Please consider{" "}
+          {t("footer.sponsorship")}{" "}
           <Link external styled to="https://tale.me/sponsor">
             sponsoring
           </Link>{" "}
@@ -37,7 +39,7 @@ export default function Footer({ isDebug, baseUrl }: FooterProps) {
                 "dark:bg-amber-900/50 dark:text-amber-300",
               )}
             >
-              Debug
+              {t("footer.debug")}
             </span>
           )}
           <p className="text-mist-500 dark:text-mist-400">
